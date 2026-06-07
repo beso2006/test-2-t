@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏠 لعبة اختبار - الأسرة ورعاية الطفل</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Fredoka+One&display=swap');
+
+  :root {
+    --pink: #FFB5C8;
+    --lavender: #C8B5FF;
+    --mint: #B5FFD9;
+    --sky: #B5E8FF;
+    --peach: #FFD5B5;
+    --yellow: #FFF5B5;
+    --white: #FEFEFE;
+    --dark: #3D2C4E;
+    --mid: #7B6894;
+    --correct: #5CB85C;
+    --wrong: #E74C3C;
+    --card-bg: rgba(255,255,255,0.85);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: linear-gradient(135deg, #FFE0EC 0%, #EDE0FF 30%, #E0F4FF 60%, #E0FFF0 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Floating decorations */
+  .floaters {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .floater {
+    position: absolute;
+    font-size: 2rem;
+    animation: floatAround linear infinite;
+    opacity: 0.15;
+  }
+  @keyframes floatAround {
+    0% { transform: translateY(100vh) rotate(0deg); }
+    100% { transform: translateY(-10vh) rotate(360deg); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 20px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { width: 100%; display: none; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; }
+
+  /* ===== WELCOME SCREEN ===== */
+  #welcome-screen {
+    text-align: center;
+    gap: 20px;
+    padding: 40px 20px;
+  }
+
+  .welcome-emoji {
+    font-size: 5rem;
+    animation: bounce 1.5s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+
+  .welcome-title {
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: var(--dark);
+    line-height: 1.3;
+    text-shadow: 3px 3px 0 rgba(200,181,255,0.5);
+  }
+
+  .welcome-subtitle {
+    font-size: 1.1rem;
+    color: var(--mid);
+    font-weight: 500;
+  }
+
+  .welcome-card {
+    background: var(--card-bg);
+    border-radius: 24px;
+    padding: 24px 30px;
+    box-shadow: 0 8px 32px rgba(100,60,160,0.12);
+    border: 3px solid rgba(200,181,255,0.4);
+    width: 100%;
+    max-width: 500px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .stat-box {
+    background: linear-gradient(135deg, var(--lavender), var(--pink));
+    border-radius: 16px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+  .stat-box .num { font-size: 1.8rem; font-weight: 900; color: var(--dark); }
+  .stat-box .lbl { font-size: 0.78rem; color: var(--mid); font-weight: 600; }
+
+  .btn-start {
+    background: linear-gradient(135deg, #C8B5FF, #FFB5C8);
+    color: var(--dark);
+    border: none;
+    border-radius: 50px;
+    padding: 16px 48px;
+    font-size: 1.3rem;
+    font-weight: 800;
+    font-family: 'Tajawal', sans-serif;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(200,181,255,0.5);
+    transition: all 0.25s;
+    letter-spacing: 1px;
+  }
+  .btn-start:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(200,181,255,0.6);
+  }
+  .btn-start:active { transform: translateY(0); }
+
+  /* ===== QUIZ SCREEN ===== */
+  #quiz-screen { gap: 16px; }
+
+  .top-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 12px 20px;
+    box-shadow: 0 4px 16px rgba(100,60,160,0.1);
+    border: 2px solid rgba(200,181,255,0.3);
+  }
+
+  .score-display {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 1.1rem; font-weight: 800; color: var(--dark);
+  }
+  .score-display span { font-size: 1.4rem; }
+
+  .timer-circle {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--sky), var(--lavender));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; font-weight: 900; color: var(--dark);
+    box-shadow: 0 3px 12px rgba(181,232,255,0.5);
+    transition: background 0.5s;
+    position: relative;
+  }
+  .timer-circle.urgent { background: linear-gradient(135deg, #FFB5B5, var(--pink)); animation: pulse 0.5s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+  .q-counter {
+    font-size: 0.9rem; color: var(--mid); font-weight: 700; text-align: center;
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    width: 100%;
+    background: rgba(255,255,255,0.6);
+    border-radius: 20px;
+    height: 10px;
+    overflow: hidden;
+    border: 1.5px solid rgba(200,181,255,0.3);
+  }
+  .progress-bar {
+    height: 100%;
+    border-radius: 20px;
+    background: linear-gradient(90deg, var(--lavender), var(--pink));
+    transition: width 0.5s ease;
+  }
+
+  /* Question card */
+  .question-card {
+    width: 100%;
+    background: var(--card-bg);
+    border-radius: 28px;
+    padding: 32px;
+    box-shadow: 0 8px 32px rgba(100,60,160,0.13);
+    border: 3px solid rgba(200,181,255,0.35);
+    position: relative;
+    overflow: hidden;
+  }
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: -50px; right: -50px;
+    width: 150px; height: 150px;
+    background: radial-gradient(circle, rgba(200,181,255,0.25), transparent);
+    border-radius: 50%;
+  }
+
+  .q-emoji {
+    font-size: 2.2rem;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .q-text {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--dark);
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+
+  .tf-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .tf-btn {
+    border: none;
+    border-radius: 20px;
+    padding: 18px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    font-family: 'Tajawal', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+  }
+
+  .btn-true {
+    background: linear-gradient(135deg, #B5FFD9, #B5FFE8);
+    color: #2D7A50;
+    border: 3px solid #2D7A50;
+  }
+  .btn-true:hover:not(:disabled) {
+    background: linear-gradient(135deg, #2D7A50, #3DAA6E);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(45,122,80,0.3);
+  }
+
+  .btn-false {
+    background: linear-gradient(135deg, #FFD5D5, #FFE0E0);
+    color: #A02020;
+    border: 3px solid #C0392B;
+  }
+  .btn-false:hover:not(:disabled) {
+    background: linear-gradient(135deg, #C0392B, #E74C3C);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(192,57,43,0.3);
+  }
+
+  .tf-btn:disabled { cursor: default; opacity: 0.8; }
+  .tf-btn.selected-correct {
+    background: linear-gradient(135deg, #2D7A50, #3DAA6E) !important;
+    color: white !important;
+    border-color: #2D7A50 !important;
+    transform: scale(1.04);
+  }
+  .tf-btn.selected-wrong {
+    background: linear-gradient(135deg, #C0392B, #E74C3C) !important;
+    color: white !important;
+    border-color: #C0392B !important;
+  }
+  .tf-btn.show-correct {
+    background: linear-gradient(135deg, #2D7A50, #3DAA6E) !important;
+    color: white !important;
+    border-color: #2D7A50 !important;
+    animation: shimmer 1s ease;
+  }
+
+  /* Feedback box */
+  .feedback-box {
+    margin-top: 20px;
+    border-radius: 18px;
+    padding: 18px 20px;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.6;
+    display: none;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+  .feedback-box.correct {
+    background: linear-gradient(135deg, #E8FFF4, #D0FFE8);
+    border: 2.5px solid #2D7A50;
+    color: #1A5C35;
+    display: block;
+  }
+  .feedback-box.wrong {
+    background: linear-gradient(135deg, #FFF0F0, #FFE0E0);
+    border: 2.5px solid #C0392B;
+    color: #8B1A1A;
+    display: block;
+  }
+
+  .feedback-icon { font-size: 1.5rem; margin-left: 8px; }
+
+  .btn-next {
+    background: linear-gradient(135deg, var(--lavender), var(--pink));
+    color: var(--dark);
+    border: none;
+    border-radius: 50px;
+    padding: 14px 36px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    font-family: 'Tajawal', sans-serif;
+    cursor: pointer;
+    box-shadow: 0 5px 18px rgba(200,181,255,0.45);
+    transition: all 0.2s;
+    margin-top: 16px;
+    display: none;
+    align-self: center;
+  }
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(200,181,255,0.55); }
+  .btn-next.visible { display: block; }
+
+  /* ===== RESULTS SCREEN ===== */
+  #results-screen {
+    text-align: center;
+    gap: 20px;
+    padding: 30px 20px;
+  }
+
+  .confetti-area {
+    position: fixed; top:0; left:0; width:100%; height:100%;
+    pointer-events: none; z-index: 999;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    width: 12px; height: 12px;
+    animation: confettiFall linear forwards;
+    border-radius: 3px;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  .result-card {
+    background: var(--card-bg);
+    border-radius: 32px;
+    padding: 36px 32px;
+    box-shadow: 0 10px 40px rgba(100,60,160,0.15);
+    border: 3px solid rgba(200,181,255,0.4);
+    width: 100%;
+    max-width: 520px;
+  }
+
+  .result-emoji { font-size: 5rem; animation: bounce 1.5s ease-in-out infinite; }
+
+  .result-title {
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--dark);
+    margin: 12px 0 6px;
+  }
+
+  .result-score {
+    font-size: 3.5rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #C8B5FF, #FFB5C8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+  }
+
+  .result-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  .detail-box {
+    border-radius: 16px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+  .detail-box.green { background: linear-gradient(135deg, #B5FFD9, #B5FFE8); }
+  .detail-box.red   { background: linear-gradient(135deg, #FFD5D5, #FFE0E0); }
+  .detail-box.blue  { background: linear-gradient(135deg, #B5E8FF, #C8B5FF); }
+  .detail-box .dnum { font-size: 1.8rem; font-weight: 900; color: var(--dark); }
+  .detail-box .dlbl { font-size: 0.8rem; color: var(--mid); font-weight: 600; }
+
+  .grade-badge {
+    display: inline-block;
+    padding: 10px 28px;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin: 10px 0;
+  }
+
+  .btn-retry {
+    background: linear-gradient(135deg, var(--lavender), var(--pink));
+    color: var(--dark);
+    border: none;
+    border-radius: 50px;
+    padding: 15px 44px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    font-family: 'Tajawal', sans-serif;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(200,181,255,0.5);
+    transition: all 0.25s;
+    margin-top: 8px;
+  }
+  .btn-retry:hover { transform: translateY(-3px); }
+
+  /* Mascot */
+  .mascot {
+    font-size: 3.5rem;
+    animation: wiggle 1s ease-in-out infinite;
+  }
+  @keyframes wiggle {
+    0%,100% { transform: rotate(-8deg); }
+    50% { transform: rotate(8deg); }
+  }
+
+  /* Shooting star animation for correct answers */
+  @keyframes starPop {
+    0% { transform: scale(0) rotate(0deg); opacity:1; }
+    50% { transform: scale(1.5) rotate(180deg); opacity:1; }
+    100% { transform: scale(0) rotate(360deg); opacity:0; }
+  }
+
+  .star-burst {
+    position: fixed;
+    font-size: 2rem;
+    pointer-events: none;
+    z-index: 100;
+    animation: starPop 0.8s ease forwards;
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating background decorations -->
+<div class="floaters" id="floaters"></div>
+
+<!-- Confetti -->
+<div class="confetti-area" id="confetti"></div>
+
+<div class="container">
+
+  <!-- ===== WELCOME SCREEN ===== -->
+  <div class="screen active" id="welcome-screen">
+    <div class="welcome-emoji">🏠</div>
+    <h1 class="welcome-title">اختبار الفصل الثاني<br>الأسرة ورعاية الطفل</h1>
+    <p class="welcome-subtitle">اختبار صح أم خطأ — 50 سؤال دقيق وتريكي 🎯</p>
+
+    <div class="welcome-card">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="num">50</div>
+          <div class="lbl">سؤال</div>
+        </div>
+        <div class="stat-box">
+          <div class="num">⏱️20</div>
+          <div class="lbl">ثانية لكل سؤال</div>
+        </div>
+        <div class="stat-box">
+          <div class="num">🏆</div>
+          <div class="lbl">نظام نقاط</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="welcome-card" style="margin-top:-6px;">
+      <p style="color:var(--mid); font-size:0.95rem; line-height:1.7; font-weight:600;">
+        🎓 الأسئلة تشمل: تعريفات الأسرة · أنواع الأسر · وظائف الأسرة<br>
+        العلاقات الأسرية · أثر الأم والأب · الرعاية البديلة
+      </p>
+    </div>
+
+    <button class="btn-start" onclick="startQuiz()">🚀 ابدأ اللعبة!</button>
+  </div>
+
+  <!-- ===== QUIZ SCREEN ===== -->
+  <div class="screen" id="quiz-screen">
+    <div class="top-bar">
+      <div class="score-display">
+        ⭐ <span id="score-val">0</span> نقطة
+      </div>
+      <div style="text-align:center;">
+        <div class="q-counter" id="q-counter">سؤال 1 من 50</div>
+      </div>
+      <div class="timer-circle" id="timer-circle">20</div>
+    </div>
+
+    <div class="progress-wrap" style="width:100%;">
+      <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+    </div>
+
+    <div class="question-card" id="question-card">
+      <span class="q-emoji" id="q-emoji">🤔</span>
+      <p class="q-text" id="q-text">نص السؤال هنا</p>
+      <div class="tf-buttons">
+        <button class="tf-btn btn-true" id="btn-true" onclick="answer(true)">
+          ✅ صح
+        </button>
+        <button class="tf-btn btn-false" id="btn-false" onclick="answer(false)">
+          ❌ خطأ
+        </button>
+      </div>
+      <div class="feedback-box" id="feedback-box"></div>
+    </div>
+
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">
+      السؤال التالي ← 
+    </button>
+  </div>
+
+  <!-- ===== RESULTS SCREEN ===== -->
+  <div class="screen" id="results-screen">
+    <div class="mascot" id="result-mascot">🎉</div>
+    <div class="result-card">
+      <div class="result-emoji" id="result-emoji">🏆</div>
+      <div class="result-title" id="result-title">أحسنت!</div>
+      <div class="result-score" id="result-score">0 / 50</div>
+
+      <div class="result-details">
+        <div class="detail-box green">
+          <div class="dnum" id="r-correct">0</div>
+          <div class="dlbl">✅ صحيح</div>
+        </div>
+        <div class="detail-box red">
+          <div class="dnum" id="r-wrong">0</div>
+          <div class="dlbl">❌ خطأ</div>
+        </div>
+        <div class="detail-box blue">
+          <div class="dnum" id="r-pct">0%</div>
+          <div class="dlbl">📊 النسبة</div>
+        </div>
+      </div>
+
+      <div class="grade-badge" id="grade-badge">ممتاز!</div>
+
+      <button class="btn-retry" onclick="restartQuiz()">🔄 أعد المحاولة</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// QUESTIONS DATA - 50 True/False Questions
+// ============================================================
+const questions = [
+  // === تعريف الأسرة ===
+  {
+    q: "تُعدّ الأسرة نظاماً اجتماعياً حديثاً ظهر مع التطور الصناعي، وليس من أقدم الأنظمة الاجتماعية.",
+    answer: false,
+    emoji: "🏠",
+    rationale: "الأسرة نظام اجتماعي قديم جداً متعارف عليه منذ أقدم العصور."
+  },
+  {
+    q: "تُعرَّف الأسرة في قاموس علم الاجتماع بأنها جماعة بيولوجية نظامية تتكون من رجل وامرأة وأبناء تربطهم روابط زواجية مقررة.",
+    answer: true,
+    emoji: "📚",
+    rationale: "هذا هو التعريف الصحيح للأسرة من قاموس علم الاجتماع."
+  },
+  {
+    q: "يتفق معظم العلماء على أن الأسرة النووية (البسيطة) هي الشكل الأكثر انتشاراً في كافة المجتمعات.",
+    answer: true,
+    emoji: "🌍",
+    rationale: "الأسرة النووية أو البسيطة هي النمط المنتشر في معظم المجتمعات كما يتفق عليه العلماء."
+  },
+  {
+    q: "معجم مصطلحات العلوم الاجتماعية يُعرِّف الأسرة بأنها الوحدة الاجتماعية الثانوية التي تهدف إلى الحفاظ على النوع البشري.",
+    answer: false,
+    emoji: "📖",
+    rationale: "المعجم يُعرِّفها بأنها الوحدة الاجتماعية الأُولى (وليس الثانوية)."
+  },
+  {
+    q: "عبد الهادي الجوهري عرَّف الأسرة بأنها مؤسسة اجتماعية نبعت من ظروف الحياة، ويُرى أن الأبناء شرط ضروري لاكتمال مقوماتها الذاتية.",
+    answer: false,
+    emoji: "👨‍👩‍👦",
+    rationale: "الجوهري عرَّف الأسرة كمؤسسة اجتماعية بين الرجل والمرأة، لكنه صرَّح بأن اشتراط الأبناء 'اعتقاد خاطئ'."
+  },
+
+  // === أنواع الأسرة ===
+  {
+    q: "الأسرة البسيطة (Simple Family) تتكون من أب وأم وأبناء، وتتميز بقوة الروابط بين أعضائها.",
+    answer: true,
+    emoji: "👨‍👩‍👧‍👦",
+    rationale: "صحيح، الأسرة البسيطة تتكون من الأبوين والأبناء وتنتشر في الدول الصناعية."
+  },
+  {
+    q: "من مزايا الأسرة الممتدة أن الأباء يمارسون سيطرة قوية على تربية الأبناء دون تدخل الأجداد والأعمام.",
+    answer: false,
+    emoji: "👨‍👩‍👧‍👦",
+    rationale: "من مساوئ الأسرة الممتدة أن الآخرين كالأجداد والأعمام يتدخلون في تربية الأبناء، مما يُضعف سيطرة الأبوين."
+  },
+  {
+    q: "الأسرة متعددة الأزواج (Poly Gamous) لها نوعان: تعدد الزوجات وتعدد الأزواج.",
+    answer: true,
+    emoji: "📊",
+    rationale: "صحيح، الأسرة المتعددة تنقسم إلى تعدد الزوجات وتعدد الأزواج."
+  },
+  {
+    q: "تعدد الأزواج (Polyandry) نظام شائع الانتشار ويوجد في معظم مجتمعات العالم.",
+    answer: false,
+    emoji: "❗",
+    rationale: "تعدد الأزواج نظام نادر الوجود، يقتصر على مجتمعات قليلة كقبيلة التورا في جنوب الهند."
+  },
+  {
+    q: "الأسرة البديلة تشمل ملاجئ الأيتام ومراكز الأحداث التي تخصصها الدولة للأطفال الذين يُبعَدون عن أسرهم الأصلية.",
+    answer: true,
+    emoji: "🏫",
+    rationale: "صحيح، الأسرة البديلة تشمل ملاجئ الأيتام ودور SOS ومراكز الأحداث."
+  },
+
+  // === تكوين الأسرة وأنظمة الزواج ===
+  {
+    q: "نظام الزواج الواحدي (Monogamy) يتميز بضعف الاهتمام بالأطفال مقارنةً بتعدد الزوجات.",
+    answer: false,
+    emoji: "💍",
+    rationale: "العكس صحيح، الزواج الواحدي يتميز بشدة الاهتمام بالأطفال وقوة العلاقة بين الزوجين."
+  },
+  {
+    q: "تعدد الزوجات قد يكون حلاً اجتماعياً مشروعاً في حالات كثرة النساء عن الرجال أو عندما تكون الزوجة عاقراً.",
+    answer: true,
+    emoji: "⚖️",
+    rationale: "صحيح، الكتاب يذكر أن التعدد قد يكون حلاً لمشكلات اجتماعية معينة."
+  },
+  {
+    q: "نظام المحارم الزوجية يُعرَّف بأنه النظام الذي يُحرِّم الزواج بين الشخص وأصوله وفروعه وأخواته فقط، وهو عالمي.",
+    answer: true,
+    emoji: "🔒",
+    rationale: "صحيح، أضيق نطاق للمحارم هو الزواج بين الشخص وأصوله وفروعه وأخواته، وهو سائد في معظم المجتمعات."
+  },
+  {
+    q: "طريقة الخاطب أو الخاطبة تعني أن يقوم الشخص الراغب في الزواج بتقديم نفسه مباشرة، وهي منتشرة في المجتمعات البدائية فقط.",
+    answer: false,
+    emoji: "💬",
+    rationale: "طريقة الشخص الراغب في الزواج منتشرة في المجتمعات البدائية وفي كل المجتمعات المتقدمة."
+  },
+  {
+    q: "الزواج العُزري (Levireate Marriage) هو نظام يرث فيه الرجل زوجة أو زوجات أخيه إذا مات ذلك الأخ.",
+    answer: true,
+    emoji: "⚰️",
+    rationale: "صحيح، هذا هو تعريف الزواج العزري الذي يوجد في بعض المجتمعات كنوع من التكامل الاجتماعي."
+  },
+
+  // === وظائف الأسرة ===
+  {
+    q: "الوظيفة البيولوجية للأسرة (Biological Function) هي أهم وظائف الأسرة، وتعني الإنجاب والتناسل وحفظ النوع.",
+    answer: true,
+    emoji: "👶",
+    rationale: "صحيح، الوظيفة البيولوجية تُعدّ الأهم وتتمثل في الإنجاب وحفظ النوع من الانقراض."
+  },
+  {
+    q: "وظيفة منح المكانة تعني أن أعضاء الأسرة يستمدون مكانتهم الاجتماعية من جهودهم الشخصية فقط، لا من اسم أسرتهم.",
+    answer: false,
+    emoji: "🏅",
+    rationale: "وظيفة منح المكانة تعني أن الأعضاء يستمدون مكانتهم من مكانة أسرهم، أي من اسم العائلة."
+  },
+  {
+    q: "الوظيفة الاقتصادية للأسرة في عصرنا الحالي تحوّلت من وظيفة إنتاج إلى وظيفة استهلاك.",
+    answer: true,
+    emoji: "💰",
+    rationale: "صحيح، في الماضي كانت الأسرة وحدة إنتاجية مكتفية، أما اليوم فتحوّلت إلى وحدة استهلاكية."
+  },
+  {
+    q: "الوظيفة الاجتماعية تُعدّ أضعف وظائف الأسرة لأن هناك مؤسسات أخرى أكثر تأثيراً في التنشئة الاجتماعية.",
+    answer: false,
+    emoji: "🌐",
+    rationale: "الوظيفة الاجتماعية من أقوى الوظائف؛ الأسرة لا تزال أقوى سلاح في عملية التنشئة الاجتماعية."
+  },
+  {
+    q: "الوظيفة النفسية للأسرة تتمثل في كونها تُكوّن شخصية فردية مستقلة انفعالياً وغير مرتبطة بمعايير المجتمع.",
+    answer: false,
+    emoji: "🧠",
+    rationale: "الوظيفة النفسية تهدف لتكوين شخصية فردية متزنة انفعالياً وقادرة على التكيف مع الحياة الاجتماعية."
+  },
+  {
+    q: "يرى 'وليم أ. جيرون' أن مأساة الأسرة الحديثة تكمن في زيادة وظائفها التقليدية وتوسع دورها في المجتمع.",
+    answer: false,
+    emoji: "📰",
+    rationale: "جيرون يرى العكس تماماً: مأساة الأسرة الحديثة تكمن في فقدانها لأغلب وظائفها التقليدية."
+  },
+
+  // === العلاقات الأسرية ===
+  {
+    q: "كلما كانت العلاقة بين الوالدين منسجمة، ساعد ذلك الطفل على النمو نحو شخصية متكاملة ومتزنة.",
+    answer: true,
+    emoji: "💕",
+    rationale: "صحيح، انسجام العلاقة الزوجية يوفر جواً صحياً يساهم في نمو الطفل شخصياً."
+  },
+  {
+    q: "الخلافات والمشاحنات بين الزوجين لا تؤثر على الطفل طالما أنه لا يسمعها مباشرة.",
+    answer: false,
+    emoji: "⚡",
+    rationale: "الخلافات بين الزوجين تؤثر سلباً على الطفل حتى لو حاول تجنبها، وتُهدد حاجته للأمن النفسي."
+  },
+  {
+    q: "أسلوب الرفض من الوالدين يؤدي إلى: عدم الشعور بالأمن، والشعور بالوحدة، ومحاولة جذب الانتباه بالسلبية.",
+    answer: true,
+    emoji: "❌",
+    rationale: "صحيح، الرفض يُفضي إلى عدم الأمن والوحدة والسلبية وعدم القدرة على تبادل العواطف."
+  },
+  {
+    q: "أسلوب الحماية الزائدة والتدليل يُطوّر لدى الطفل الشعور بالمسؤولية والاستقلالية.",
+    answer: false,
+    emoji: "🚫",
+    rationale: "الحماية الزائدة والتدليل يُفضي إلى الأنانية وعدم القدرة على تحمل الإحباط ورفض السلطة."
+  },
+  {
+    q: "فرض النظم الجامدة من قِبَل الأهل يؤدي إلى اتهام الطفل لذاته وقبول السلوك العدواني من الآخرين.",
+    answer: true,
+    emoji: "⚖️",
+    rationale: "صحيح، النظم الجامدة تؤدي إلى المغالاة في اتهام الذات مع الحاجة لقبول سلوك الآخرين العدوانية."
+  },
+  {
+    q: "الطلاق يُؤثر على الطفل بأن يميله نحو الخوف والعزلة، ويمنحه نماذج سلوكية واضحة من والديه.",
+    answer: false,
+    emoji: "💔",
+    rationale: "الطلاق يؤدي إلى عدم الشعور بالأمن والعزلة وعدم وجود نماذج سلوكية يتمثل بها الطفل."
+  },
+  {
+    q: "التضارب في النظم المتبعة بين الوالدين يُسبب عدم تماسك قيم الطفل وتردده في اتخاذ القرارات.",
+    answer: true,
+    emoji: "🌀",
+    rationale: "صحيح، التضارب في القيم يُربك الطفل ويجعله غير قادر على التماسك واتخاذ القرارات."
+  },
+
+  // === أثر علاقة الأم بالطفل ===
+  {
+    q: "الأم تُشكّل الروابط الأكثر تماسكاً مع طفلها مقارنةً بالأب، وغالباً ما تحرص على التعليم والنظافة والعناية الجسدية.",
+    answer: true,
+    emoji: "👩",
+    rationale: "صحيح، الأم تُعدّ الأكثر قرباً وتماسكاً مع الطفل طوال اليوم."
+  },
+  {
+    q: "الأمومة القوية والإفراط في حماية الطفل ظاهرة منتشرة في المجتمعات الغربية بشكل خاص أكثر من المجتمعات العربية.",
+    answer: false,
+    emoji: "🌍",
+    rationale: "الأمومة القوية ظاهرة واسعة الانتشار في المجتمعات العربية خاصة إذا كان الطفل ذكراً."
+  },
+  {
+    q: "من الآثار السلبية للحماية المبالغ فيها أن الطفل يُطوّر شعوراً بالقلق والكرب عند الانفصال عن الأم.",
+    answer: true,
+    emoji: "😰",
+    rationale: "صحيح، الحماية الزائدة تجعل الطفل مفرط الحساسية للانفصال ويُطوّر قلقاً حاداً حينه."
+  },
+  {
+    q: "نتيجة دراسات 'ماكورد ورفاقه' (Macord et al) أشارت إلى أن الصبيان المعتمدين على الآخرين يتميزون في الجانب الإيجابي بالاستقلالية.",
+    answer: false,
+    emoji: "📊",
+    rationale: "الدراسة أشارت إلى أنهم يتميزون في الجانب السلبي بالشعور بالدونية والخوف، وليس بالاستقلالية."
+  },
+  {
+    q: "مظاهر الخوف المفرط (Phobia) التي يعاني منها الطفل قد تكون نتيجة لاضطراب التعلق بينه وبين الأم.",
+    answer: true,
+    emoji: "😨",
+    rationale: "صحيح، الباحثون يرون أن الخوف المفرط (Phobia) قد يكون نتيجة لاضطراب التعلق بين الطفل وأمه."
+  },
+  {
+    q: "الأطفال الرافضون للمدرسة يتسمون عادةً بالهدوء التام والقدرة على التعبير عن الذات.",
+    answer: false,
+    emoji: "🎒",
+    rationale: "الأطفال الرافضون للمدرسة يتسمون بالتهذيب والقلق وعدم القدرة على التعبير عن الذات."
+  },
+  {
+    q: "وجدت دراسة 'سير وزملائه' (Sear et al) أن الأمهات اللواتي يظهرن نفاد الصبر والزهق يميل أطفالهن إلى الاستقلالية والثقة بالنفس.",
+    answer: false,
+    emoji: "🔬",
+    rationale: "دراسة Sear أشارت إلى عكس ذلك: أطفال هؤلاء الأمهات يميلون إلى الاعتماد على الغير وقلة السلوك المعبّر عن الاستقلالية."
+  },
+
+  // === سلوك الأم والانضباط ===
+  {
+    q: "فرويد شجّع الأمهات على القسوة في معاملة الطفل الصغير لأن الحنان المبالغ فيه يُوقظ أحاسيسه مبكراً.",
+    answer: false,
+    emoji: "🧐",
+    rationale: "فرويد شجّع الأمهات على تقبيل الطفل ومداعبته بحنو، لكنه حذّر من المبالغة في ذلك."
+  },
+  {
+    q: "الاهتمام بالطفل ومحبته يُعزّز الثقة المتبادلة ويشجعه على إظهار السلوك الإيجابي.",
+    answer: true,
+    emoji: "❤️",
+    rationale: "صحيح، الاهتمام والمحبة يعززان الثقة ويشجعان على السلوك الجيد."
+  },
+  {
+    q: "التأثير المتبادل بين الطفل والأم يعني أن التفاعل أحادي الاتجاه فقط، إذ تؤثر الأم في الطفل دون أن يؤثر الطفل فيها.",
+    answer: false,
+    emoji: "🔄",
+    rationale: "التأثير متبادل؛ الطفل أيضاً يؤثر في الأم لأن التفاعل ثنائي الاتجاه."
+  },
+  {
+    q: "التعلق القلق بالأم (القلق) هو السلوك الاجتماعي والانفعالي الأشد تأثيراً وأكثرها أهمية للنمو.",
+    answer: true,
+    emoji: "🧸",
+    rationale: "صحيح، القلق بالأم يُعدّ من أشد الأنماط السلوكية تأثيراً وأكثرها أهمية بالنسبة للنمو."
+  },
+  {
+    q: "مشكلات الأمومة العشرة التي يذكرها الكتاب تشمل: تمزق الأدوار، وشعور الأم بالإرهاق، وجهل الأهل بمتطلبات النمو.",
+    answer: true,
+    emoji: "📋",
+    rationale: "صحيح، من أبرز مشكلات الأمومة: تمزق الأدوار، الإرهاق، وجهل الأهل بمتطلبات الطفولة."
+  },
+  {
+    q: "أطفال الأمهات العاملات يقعون دائماً تحت تأثير سلوكيات مرغوبة وإيجابية بسبب مشرفي الحضانات المؤهلين.",
+    answer: false,
+    emoji: "👩‍💼",
+    rationale: "أطفال الأمهات العاملات قد يقعون تحت سلوكيات غير مرغوبة في حالة إشراف أشخاص غير مؤهلين أو بلا رعاية كافية."
+  },
+
+  // === أثر علاقة الأب بالطفل ===
+  {
+    q: "دراسة 'أوني ويكاد' أشارت إلى أن الأب أكثر سيطرة من الأم على سلوكيات الأطفال في كثير من الأحيان.",
+    answer: true,
+    emoji: "👨",
+    rationale: "صحيح، الدراسة رأت أن الأب أكثر سيطرة على الأطفال من الأم."
+  },
+  {
+    q: "علاقة الآباء بالأبناء من الجنسين لا تتعدى دقائق أو ساعات من اليوم بسبب ضغوط العمل.",
+    answer: true,
+    emoji: "⏰",
+    rationale: "صحيح، دراسات تؤكد أن علاقة الأباء بالأبناء لا تتجاوز دقائق أو ساعات نظراً لطبيعة عملهم."
+  },
+  {
+    q: "الأطفال المحرومون من الرعاية الوالدية يُظهرون مستويات أعلى في اختبارات الذكاء مقارنةً بأطفال الأسر الطبيعية.",
+    answer: false,
+    emoji: "🧩",
+    rationale: "الحرمان من الوالدين يُفضي إلى درجات ضعيفة في اختبارات الذكاء والتحصيل الدراسي المتدني."
+  },
+  {
+    q: "من الآثار المترتبة على حرمان الأطفال من الوالدين: اضطرابات سلوكية، وتدني الأداء الاجتماعي والشخصي.",
+    answer: true,
+    emoji: "⚠️",
+    rationale: "صحيح، الحرمان يترتب عليه اضطرابات سلوكية ونفسية وضعف الأداء الاجتماعي والشخصي."
+  },
+  {
+    q: "دراسات متعددة أكدت أن كثيراً من الأحداث الجانحين يعود أساسه إلى علاقات مضطربة سببها الحرمان من الرعاية الوالدية.",
+    answer: true,
+    emoji: "🔍",
+    rationale: "صحيح، الدراسات أثبتت ارتباط الجنوح بالعلاقات الأسرية المضطربة الناجمة عن الحرمان."
+  },
+
+  // === نظم الرعاية البديلة ===
+  {
+    q: "مشروع رعاية الأطفال في أسر مضيفة في مصر يُنفَّذ بإشراف وزارة التعليم وليس وزارة الشئون الاجتماعية.",
+    answer: false,
+    emoji: "🏛️",
+    rationale: "المشروع تُنفِّذه وزارة الشئون الاجتماعية بالتعاون مع الجمعية المصرية لتدعيم الأسرة."
+  },
+  {
+    q: "من شروط الأسرة المضيفة: ملاءمة المسكن، وحسن السلوك الخلقي والنفسي، وألا يزيد عدد أطفال ما قبل المدرسة عن ثلاثة إضافة للطفل المستضاف.",
+    answer: true,
+    emoji: "✅",
+    rationale: "صحيح، هذه من الشروط الواجب توافرها في الأسرة المضيفة."
+  },
+  {
+    q: "تتعهد الأسرة المضيفة برعاية ما لا يزيد عن ثمانية أطفال في إطار مشروع الأسر المضيفة.",
+    answer: true,
+    emoji: "🔢",
+    rationale: "صحيح، تتعهد الأسرة المضيفة برعاية ما لا يزيد عن ثمانية أطفال."
+  },
+  {
+    q: "تحصل الأم المضيفة على الأجر المقرر نظير خدماتها في نهاية كل أسبوع.",
+    answer: false,
+    emoji: "💵",
+    rationale: "الأم المضيفة تحصل على الأجر في نهاية كل شهر الذي تُرعى فيه الأطفال."
+  },
+  {
+    q: "الجمعية المشرفة على تنفيذ مشروع الأسر المضيفة تتولى: إجراء البحوث، وإعداد العقود، ومعاونة الأسرة في تجهيز المكان، وتحديد الأجر.",
+    answer: true,
+    emoji: "📋",
+    rationale: "صحيح، هذه من مهام الجمعية المشرفة على التنفيذ."
+  },
+  {
+    q: "يرى 'روبيرت ماكيفر' أن الأسرة الحديثة مع تراكم الوظائف أصبحت أقوى مما كانت عليه في الماضي.",
+    answer: false,
+    emoji: "🏚️",
+    rationale: "ماكيفر يرى العكس: الأسرة إذا فقدت وظيفة تلو الأخرى تضعف، وأصبحت رابطة أولية مبنية على عاطفة بسيطة خالصة."
+  }
+];
+
+// ============================================================
+// GAME STATE
+// ============================================================
+let currentQ = 0;
+let score = 0;
+let correctCount = 0;
+let wrongCount = 0;
+let timerInterval = null;
+let timeLeft = 20;
+let answered = false;
+let shuffledQuestions = [];
+
+// Shuffle
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ============================================================
+// FLOATING DECORATIONS
+// ============================================================
+const emojis = ['📚','🏠','👨‍👩‍👧‍👦','⭐','🌸','💡','🎓','✨','🌟','💫','🎀','🌺'];
+const floaters = document.getElementById('floaters');
+for (let i = 0; i < 18; i++) {
+  const el = document.createElement('div');
+  el.className = 'floater';
+  el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+  el.style.left = Math.random() * 100 + '%';
+  el.style.animationDuration = (8 + Math.random() * 12) + 's';
+  el.style.animationDelay = (Math.random() * 10) + 's';
+  el.style.fontSize = (1.2 + Math.random() * 1.8) + 'rem';
+  floaters.appendChild(el);
+}
+
+// ============================================================
+// START QUIZ
+// ============================================================
+function startQuiz() {
+  shuffledQuestions = shuffle(questions);
+  currentQ = 0;
+  score = 0;
+  correctCount = 0;
+  wrongCount = 0;
+  showScreen('quiz-screen');
+  loadQuestion();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ============================================================
+// LOAD QUESTION
+// ============================================================
+function loadQuestion() {
+  answered = false;
+  const q = shuffledQuestions[currentQ];
+  
+  document.getElementById('q-emoji').textContent = q.emoji;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-counter').textContent = `سؤال ${currentQ + 1} من ${shuffledQuestions.length}`;
+  document.getElementById('score-val').textContent = score;
+  
+  // Progress
+  const pct = (currentQ / shuffledQuestions.length) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  
+  // Reset buttons
+  const btnTrue = document.getElementById('btn-true');
+  const btnFalse = document.getElementById('btn-false');
+  btnTrue.disabled = false;
+  btnFalse.disabled = false;
+  btnTrue.className = 'tf-btn btn-true';
+  btnFalse.className = 'tf-btn btn-false';
+  
+  // Reset feedback
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-box';
+  fb.innerHTML = '';
+  
+  // Hide next btn
+  const btnNext = document.getElementById('btn-next');
+  btnNext.classList.remove('visible');
+  
+  // Start timer
+  startTimer();
+}
+
+// ============================================================
+// TIMER
+// ============================================================
+function startTimer() {
+  clearInterval(timerInterval);
+  timeLeft = 20;
+  const tc = document.getElementById('timer-circle');
+  tc.textContent = timeLeft;
+  tc.classList.remove('urgent');
+  
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    tc.textContent = timeLeft;
+    
+    if (timeLeft <= 5) tc.classList.add('urgent');
+    else tc.classList.remove('urgent');
+    
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      if (!answered) {
+        timeOut();
+      }
+    }
+  }, 1000);
+}
+
+function timeOut() {
+  answered = true;
+  const q = shuffledQuestions[currentQ];
+  
+  document.getElementById('btn-true').disabled = true;
+  document.getElementById('btn-false').disabled = true;
+  
+  // Show correct answer
+  if (q.answer === true) {
+    document.getElementById('btn-true').classList.add('show-correct');
+  } else {
+    document.getElementById('btn-false').classList.add('show-correct');
+  }
+  
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-box wrong';
+  fb.innerHTML = `<span class="feedback-icon">⏰</span> انتهى الوقت! 
+    <br><strong>الإجابة الصحيحة:</strong> ${q.answer ? 'صح ✅' : 'خطأ ❌'}
+    <br><em>${q.rationale}</em>`;
+  
+  wrongCount++;
+  document.getElementById('btn-next').classList.add('visible');
+}
+
+// ============================================================
+// ANSWER
+// ============================================================
+function answer(userAnswer) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+  
+  const q = shuffledQuestions[currentQ];
+  const isCorrect = (userAnswer === q.answer);
+  
+  const btnTrue = document.getElementById('btn-true');
+  const btnFalse = document.getElementById('btn-false');
+  btnTrue.disabled = true;
+  btnFalse.disabled = true;
+  
+  const fb = document.getElementById('feedback-box');
+  
+  if (isCorrect) {
+    score += 2;
+    correctCount++;
+    
+    if (userAnswer === true) {
+      btnTrue.classList.add('selected-correct');
+    } else {
+      btnFalse.classList.add('selected-correct');
+    }
+    
+    fb.className = 'feedback-box correct';
+    fb.innerHTML = `<span class="feedback-icon">🎉</span> <strong>ممتاز! إجابة صحيحة! +2 نقطة</strong>
+      <br><em>${q.rationale}</em>`;
+    
+    // Star burst animation
+    spawnStar();
+    
+  } else {
+    wrongCount++;
+    
+    if (userAnswer === true) {
+      btnTrue.classList.add('selected-wrong');
+      btnFalse.classList.add('show-correct');
+    } else {
+      btnFalse.classList.add('selected-wrong');
+      btnTrue.classList.add('show-correct');
+    }
+    
+    fb.className = 'feedback-box wrong';
+    fb.innerHTML = `<span class="feedback-icon">💡</span> <strong>إجابة خاطئة!</strong>
+      <br><strong>الصحيح:</strong> ${q.answer ? 'صح ✅' : 'خطأ ❌'}
+      <br><em>${q.rationale}</em>`;
+  }
+  
+  document.getElementById('score-val').textContent = score;
+  document.getElementById('btn-next').classList.add('visible');
+}
+
+// ============================================================
+// NEXT QUESTION
+// ============================================================
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= shuffledQuestions.length) {
+    showResults();
+  } else {
+    loadQuestion();
+  }
+}
+
+// ============================================================
+// STAR BURST
+// ============================================================
+function spawnStar() {
+  const stars = ['⭐','🌟','✨','💫','🎉'];
+  for (let i = 0; i < 4; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'star-burst';
+      el.textContent = stars[Math.floor(Math.random() * stars.length)];
+      el.style.left = (20 + Math.random() * 60) + '%';
+      el.style.top = (20 + Math.random() * 40) + '%';
+      el.style.animationDelay = (i * 0.12) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 900);
+    }, i * 100);
+  }
+}
+
+// ============================================================
+// RESULTS
+// ============================================================
+function showResults() {
+  clearInterval(timerInterval);
+  showScreen('results-screen');
+  
+  const pct = Math.round((correctCount / shuffledQuestions.length) * 100);
+  
+  document.getElementById('r-correct').textContent = correctCount;
+  document.getElementById('r-wrong').textContent = wrongCount;
+  document.getElementById('r-pct').textContent = pct + '%';
+  document.getElementById('result-score').textContent = `${score} / ${shuffledQuestions.length * 2}`;
+  
+  let emoji, title, grade, gradeColor;
+  
+  if (pct >= 90) {
+    emoji = '🏆'; title = 'رائع جداً! أنت نجم!'; grade = 'امتياز 🌟';
+    gradeColor = 'background: linear-gradient(135deg,#B5FFD9,#2D7A50); color:#fff;';
+  } else if (pct >= 75) {
+    emoji = '🎉'; title = 'أحسنت! عمل جيد جداً!'; grade = 'جيد جداً ✅';
+    gradeColor = 'background: linear-gradient(135deg,#B5E8FF,#2D5A8E); color:#fff;';
+  } else if (pct >= 60) {
+    emoji = '😊'; title = 'جيد! يمكنك التحسين!'; grade = 'جيد 👍';
+    gradeColor = 'background: linear-gradient(135deg,#FFF5B5,#B8860B); color:#fff;';
+  } else if (pct >= 50) {
+    emoji = '🙂'; title = 'مقبول! راجع المادة!'; grade = 'مقبول 📚';
+    gradeColor = 'background: linear-gradient(135deg,#FFD5B5,#C0392B); color:#fff;';
+  } else {
+    emoji = '💪'; title = 'حاول مجدداً! ستنجح!'; grade = 'يحتاج مراجعة 🔄';
+    gradeColor = 'background: linear-gradient(135deg,#FFB5B5,#C0392B); color:#fff;';
+  }
+  
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  const badge = document.getElementById('grade-badge');
+  badge.textContent = grade;
+  badge.style.cssText = gradeColor;
+  
+  if (pct >= 60) launchConfetti();
+}
+
+// ============================================================
+// CONFETTI
+// ============================================================
+function launchConfetti() {
+  const confettiDiv = document.getElementById('confetti');
+  confettiDiv.innerHTML = '';
+  const colors = ['#FFB5C8','#C8B5FF','#B5FFD9','#B5E8FF','#FFD5B5','#FFF5B5'];
+  
+  for (let i = 0; i < 80; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.top = '-20px';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.width = (8 + Math.random() * 10) + 'px';
+    piece.style.height = (8 + Math.random() * 10) + 'px';
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '3px';
+    piece.style.animationDuration = (2 + Math.random() * 3) + 's';
+    piece.style.animationDelay = (Math.random() * 2) + 's';
+    confettiDiv.appendChild(piece);
+  }
+  
+  setTimeout(() => confettiDiv.innerHTML = '', 6000);
+}
+
+// ============================================================
+// RESTART
+// ============================================================
+function restartQuiz() {
+  document.getElementById('confetti').innerHTML = '';
+  startQuiz();
+}
+</script>
+</body>
+</html>
